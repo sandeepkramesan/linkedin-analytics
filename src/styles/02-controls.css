@@ -1,0 +1,160 @@
+/* DATE */
+#dateWrap{
+  display:flex;
+  gap:10px;
+  padding:12px;
+  margin-bottom:12px;
+  border-radius:12px;
+  background:linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.07);
+}
+
+.dateField{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.dateField label{
+  font-size:12px;
+  color:var(--muted);
+  letter-spacing:0.2px;
+}
+
+input[type=date]{
+  box-sizing:border-box;
+  height:36px;
+  background:#0f1115;
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:10px;
+  padding:6px 10px;
+  color:#fff;
+  font-size:12px;
+  font-weight:500;
+  color-scheme:dark;
+  outline:none;
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+input[type=date]:hover{
+  border-color:rgba(255,255,255,0.22);
+  background:#12161d;
+}
+
+input[type=date]:focus{
+  border-color:rgba(255,255,255,0.35);
+  box-shadow:0 0 0 3px rgba(255,255,255,0.08);
+}
+
+input[type=date]::-webkit-calendar-picker-indicator{
+  opacity:1;
+  cursor:pointer;
+  filter:brightness(0) invert(1) !important;
+}
+
+input[type=date]::-webkit-calendar-picker-indicator:hover{
+  filter:brightness(0) invert(1) !important;
+}
+
+body[data-theme="light"] #dateWrap{
+  background:linear-gradient(135deg, rgba(255,255,255,0.78), rgba(255,255,255,0.52));
+  box-shadow:inset 0 0 0 1px rgba(15,23,42,0.09);
+}
+
+body[data-theme="light"] input[type=date]{
+  background:#ffffff;
+  border:1px solid rgba(15,23,42,0.14);
+  color:#1f2937;
+  color-scheme:light;
+}
+
+body[data-theme="light"] input[type=date]:hover{
+  border-color:rgba(15,23,42,0.24);
+  background:#ffffff;
+}
+
+body[data-theme="light"] input[type=date]:focus{
+  border-color:rgba(10,102,194,0.45);
+  box-shadow:0 0 0 3px rgba(10,102,194,0.12);
+}
+
+body[data-theme="light"] input[type=date]::-webkit-calendar-picker-indicator,
+body[data-theme="light"] input[type=date]::-webkit-calendar-picker-indicator:hover{
+  filter:none !important;
+}
+
+input[type=text]{
+  box-sizing:border-box;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:8px;
+  color:var(--text);
+  width:100%;
+  max-width:100%;
+  font-size:13px;
+}
+
+input[type=text]::placeholder,
+input[type=date]::placeholder{
+  color:#6b7280;
+}
+
+/* OPTION ROW / CHECKBOX */
+.optionRow{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:10px 12px;
+  background:var(--panel-soft);
+  border-radius:10px;
+  margin-bottom:12px;
+}
+
+.checkboxLabel{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  color:var(--muted);
+  cursor:pointer;
+}
+
+.checkboxLabel input[type="checkbox"]{
+  width:16px;
+  height:16px;
+  cursor:pointer;
+  accent-color:var(--brand);
+}
+
+.optionHint{
+  font-size:11px;
+  color:#6b7280;
+  margin-left:24px;
+}
+
+/* ANALYZE BUTTON */
+.primary{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:var(--btn);
+  color:#fff;
+  font-size:14px;
+  cursor:pointer;
+  margin-top:6px;
+  margin-bottom:14px;
+}
+
+.primary:hover{
+  background:var(--btn-hover);
+}
+
+.primary.disabled,
+.primary:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
+

@@ -1,0 +1,137 @@
+/* DOWNLOAD */
+.downloadBtn{
+  width:100%;
+  padding:12px;
+  margin-top:14px;
+  border:none;
+  border-radius:10px;
+  background:var(--btn);
+  color:#fff;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.downloadBtn:hover{
+  background:var(--btn-hover);
+}
+
+/* PREMIUM SLIDER */
+input[type=range]{
+  width:100%;
+  height:6px;
+  border-radius:10px;
+  background:#1a1a1a;
+  outline:none;
+  transition:.2s;
+}
+
+input[type=range]::-webkit-slider-thumb{
+  appearance:none;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#fff;
+  cursor:pointer;
+  border:3px solid rgba(255,255,255,0.05);
+  box-shadow:0 0 0 4px rgba(255,255,255,0.05);
+  transition:.2s;
+}
+
+input[type=range]::-webkit-slider-thumb:hover{
+  transform:scale(1.1);
+}
+
+input[type=range]::-moz-range-thumb{
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:#fff;
+  border:none;
+}
+
+.tab{
+  transition: all .25s ease;
+}
+
+/* PROFILE MODE TABS */
+.profileTabs{
+  display:flex;
+  background:var(--panel);
+  border-radius:12px;
+  padding:4px;
+  gap:4px;
+  margin-bottom:10px;
+}
+
+.profileTab{
+  flex:1;
+  text-align:center;
+  padding:8px 6px;
+  font-size:11px;
+  border-radius:8px;
+  cursor:pointer;
+  color:var(--muted);
+  transition:.25s;
+}
+
+.profileTab.active{
+  background:var(--tab-active);
+  color:#fff;
+}
+
+/* FOOTER BRANDING */
+.footerBrand{
+  text-align:center;
+  font-size:11px;
+  margin-top:18px;
+  color:#9ca3af;
+  letter-spacing:.4px;
+  opacity:.8;
+}
+
+.footerBrand span{
+  color:var(--footer-brand);
+  font-weight:500;
+}
+
+/* CHART TOGGLE */
+.chartToggle{
+  display:flex;
+  gap:8px;
+  margin-top:16px;
+  margin-bottom: 16px;
+}
+
+.chartBtn{
+  flex:1;
+  padding:8px;
+  border:none;
+  border-radius:8px;
+  background:var(--panel);
+  color:var(--muted);
+  font-size:13px;
+  cursor:pointer;
+}
+
+.chartBtn.active{
+  background:var(--tab-active);
+  color:#fff;
+}
+
+/* chart note */
+.chartNote{
+  margin-top:10px;
+  padding:8px 10px;
+  text-align:center;
+  font-size:12px;
+  line-height:1.45;
+  color:var(--muted);
+  background:var(--chart-note-bg);
+  border:1px solid var(--chart-note-border);
+  border-radius:8px;
+}
+
+.chartNote:empty{
+  display:none;
+}
+
