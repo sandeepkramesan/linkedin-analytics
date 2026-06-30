@@ -12,13 +12,17 @@ function createSafeElement(tag, text) {
 function computeInsights(posts) {
   if (!posts || !posts.length) return [];
 
+  // Each insight is { text: string, type: "strength" | "weakness" | "neutral" }
   const insights = [];
   const safeEngagement = (p) => (typeof p.engagement === "number" ? p.engagement : 0);
-  const subject = profileMode === "other" ? "They" : "You";
+  const subject    = profileMode === "other" ? "They"  : "You";
   const possessive = profileMode === "other" ? "their" : "your";
 
+  const push = (text, type = "neutral") => insights.push({ text, type });
+
+  // ── Posting frequency ────────────────────────────────────────────────────
   const totalEngagement = posts.reduce((sum, p) => sum + safeEngagement(p), 0);
-  const avgEngagement = Math.round(totalEngagement / posts.length);
+  const avgEngagement   = Math.round(totalEngagement / posts.length);
 
   const timestamps = posts
     .map(p => p.timestamp || (p.date ? new Date(p.date).getTime() : null))
@@ -26,14 +30,18 @@ function computeInsights(posts) {
     .sort((a, b) => a - b);
 
   if (timestamps.length >= 2) {
-    const spanMs = timestamps[timestamps.length - 1] - timestamps[0];
-    const spanDays = Math.max(1, spanMs / (1000 * 60 * 60 * 24));
+    const spanMs       = timestamps[timestamps.length - 1] - timestamps[0];
+    const spanDays     = Math.max(1, spanMs / (1000 * 60 * 60 * 24));
     const postsPerWeek = (posts.length / spanDays) * 7;
-    insights.push(`${subject} average ${postsPerWeek.toFixed(1)} posts per week with about ${avgEngagement} engagements per post.`);
+    push(
+      `${subject} average ${postsPerWeek.toFixed(1)} posts per week with about ${avgEngagement} engagements per post.`,
+      postsPerWeek >= 2 ? "strength" : "weakness"
+    );
   } else {
-    insights.push(`${subject} have ${posts.length} posts with about ${avgEngagement} engagements per post.`);
+    push(`${subject} have ${posts.length} posts with about ${avgEngagement} engagements per post.`, "neutral");
   }
 
+  // ── Best / worst day ─────────────────────────────────────────────────────
   const dayMap = {};
   posts.forEach(p => {
     if (!p.date) return;
@@ -43,101 +51,90 @@ function computeInsights(posts) {
 
   const sortedDays = Object.entries(dayMap).sort((a, b) => b[1] - a[1]);
   if (sortedDays.length) {
-    const [bestDay] = sortedDays[0];
+    const [bestDay]  = sortedDays[0];
     const worstEntry = sortedDays[sortedDays.length - 1];
     if (worstEntry && worstEntry[0] !== bestDay) {
-      insights.push(`Best engagement is on ${bestDay}; weakest day is ${worstEntry[0]}.`);
+      push(`Best engagement is on ${bestDay}; weakest day is ${worstEntry[0]}.`, "neutral");
     } else {
-      insights.push(`Best engagement is on ${bestDay}.`);
+      push(`Best engagement is on ${bestDay}.`, "strength");
     }
   }
 
+  // ── Format comparison ────────────────────────────────────────────────────
   const typeStats = {
-    text: { posts: 0, engagement: 0 },
+    text:  { posts: 0, engagement: 0 },
     image: { posts: 0, engagement: 0 },
-    video: { posts: 0, engagement: 0 }
+    video: { posts: 0, engagement: 0 },
   };
 
   posts.forEach(p => {
     const e = safeEngagement(p);
-    if (p.videos > 0) {
-      typeStats.video.posts++;
-      typeStats.video.engagement += e;
-    } else if (p.images > 0) {
-      typeStats.image.posts++;
-      typeStats.image.engagement += e;
-    } else {
-      typeStats.text.posts++;
-      typeStats.text.engagement += e;
-    }
+    if      (p.videos > 0) { typeStats.video.posts++; typeStats.video.engagement += e; }
+    else if (p.images > 0) { typeStats.image.posts++; typeStats.image.engagement += e; }
+    else                   { typeStats.text.posts++;  typeStats.text.engagement  += e; }
   });
 
-  const avgType = (t) => (typeStats[t].posts ? typeStats[t].engagement / typeStats[t].posts : 0);
-
+  const avgType     = (t) => (typeStats[t].posts ? typeStats[t].engagement / typeStats[t].posts : 0);
   const typeEntries = ["text", "image", "video"]
     .map(t => ({ type: t, avg: avgType(t), posts: typeStats[t].posts }))
     .filter(t => t.posts >= 3);
 
   if (typeEntries.length >= 2) {
     typeEntries.sort((a, b) => b.avg - a.avg);
-    const best = typeEntries[0];
+    const best  = typeEntries[0];
     const worst = typeEntries[typeEntries.length - 1];
-
     const label = (t) => (t === "text" ? "text-only" : t === "image" ? "image" : "video");
 
     if (best.avg > 0 && worst.avg > 0) {
       const lift = Math.round(((best.avg - worst.avg) / worst.avg) * 100);
       if (lift > 0) {
-        insights.push(`${label(best.type)} posts outperform ${label(worst.type)} posts by about ${lift}% engagement per post.`);
+        push(`${label(best.type)} posts outperform ${label(worst.type)} posts by about ${lift}% engagement per post.`, "strength");
       } else {
-        insights.push(`${label(best.type)} posts currently perform slightly better than ${possessive} other formats.`);
+        push(`${label(best.type)} posts currently perform slightly better than ${possessive} other formats.`, "neutral");
       }
     } else {
-      insights.push(`${label(best.type)} posts are ${possessive} strongest format so far.`);
+      push(`${label(best.type)} posts are ${possessive} strongest format so far.`, "strength");
     }
   }
 
-  let longEng = 0;
-  let shortEng = 0;
-  let longCount = 0;
-  let shortCount = 0;
-
+  // ── Caption length ───────────────────────────────────────────────────────
+  let longEng = 0, shortEng = 0, longCount = 0, shortCount = 0;
   posts.forEach(p => {
     const len = (p.text || "").length;
-    const e = safeEngagement(p);
-    if (len > 220) {
-      longEng += e;
-      longCount++;
-    } else {
-      shortEng += e;
-      shortCount++;
-    }
+    const e   = safeEngagement(p);
+    if (len > 220) { longEng += e; longCount++; }
+    else           { shortEng += e; shortCount++; }
   });
 
   if (longCount >= 3 && shortCount >= 3) {
-    const longAvg = longEng / longCount;
+    const longAvg  = longEng  / longCount;
     const shortAvg = shortEng / shortCount;
     if (longAvg > shortAvg) {
       const lift = Math.round(((longAvg - shortAvg) / shortAvg) * 100);
-      insights.push(`Long-form captions (>220 chars) earn about ${lift}% more engagement than shorter ones.`);
+      push(`Long-form captions (>220 chars) earn about ${lift}% more engagement than shorter ones.`, "strength");
     } else if (shortAvg > longAvg) {
       const lift = Math.round(((shortAvg - longAvg) / (longAvg || 1)) * 100);
-      insights.push(`Shorter captions perform better than long-form posts by roughly ${lift}% engagement.`);
+      push(`Shorter captions outperform long-form posts by roughly ${lift}% — consider tightening ${possessive} copy.`, "weakness");
     }
   }
 
-  const sorted = [...posts].sort((a, b) => safeEngagement(b) - safeEngagement(a));
+  // ── Top-post concentration ───────────────────────────────────────────────
+  const sorted    = [...posts].sort((a, b) => safeEngagement(b) - safeEngagement(a));
   const mostViral = sorted[0];
 
   if (sorted.length >= 5 && totalEngagement > 0) {
     const topCount = Math.max(1, Math.round(sorted.length * 0.2));
-    const topEng = sorted.slice(0, topCount).reduce((sum, p) => sum + safeEngagement(p), 0);
-    const share = Math.round((topEng / totalEngagement) * 100);
-    insights.push(`Top ${topCount} posts drive about ${share}% of ${possessive} total engagement.`);
+    const topEng   = sorted.slice(0, topCount).reduce((sum, p) => sum + safeEngagement(p), 0);
+    const share    = Math.round((topEng / totalEngagement) * 100);
+    // >70% concentration means too reliant on a handful of posts → weakness
+    push(
+      `Top ${topCount} posts drive about ${share}% of ${possessive} total engagement.`,
+      share > 70 ? "weakness" : "strength"
+    );
   }
 
   if (mostViral && mostViral.text) {
-    insights.push(`Most viral post snippet: "${mostViral.text.slice(0, 80)}..."`);
+    push(`Most viral post: "${mostViral.text.slice(0, 80)}..."`, "neutral");
   }
 
   return insights;
@@ -358,9 +355,18 @@ function showResults(summary, posts) {
   const insightsBox = document.getElementById("insightsBox");
   insightsBox.replaceChildren();
   insights.forEach((insight) => {
-    const div = createSafeElement("div", `- ${insight}`);
-    div.className = "insight";
-    insightsBox.appendChild(div);
+    const row = document.createElement("div");
+    row.className = "insight";
+
+    const dot = document.createElement("span");
+    dot.className = `insightDot ${insight.type}`;
+    dot.setAttribute("aria-hidden", "true");
+
+    const text = createSafeElement("span", insight.text);
+
+    row.appendChild(dot);
+    row.appendChild(text);
+    insightsBox.appendChild(row);
   });
 
   ////////////////////////////////////////////////////

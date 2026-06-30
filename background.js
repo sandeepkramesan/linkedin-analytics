@@ -28,7 +28,7 @@ chrome.runtime.onMessage.addListener((msg) => {
   try {
     chrome.notifications.create("linkedin-analytics-complete", {
       type: "basic",
-      iconUrl: "icon128.png",
+      iconUrl: "icons/icon128.png",
       title: "LinkedIn Analytics Complete",
       message: buildCompletionMessage(msg),
       priority: 2

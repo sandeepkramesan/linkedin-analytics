@@ -260,8 +260,9 @@ function getExportFilenameBase() {
 }
 
 async function generatePDF() {
+  try {
 
-  const { jsPDF } = window.jspdf;
+  const { jsPDF } = window.jspdf || window;
   const doc = new jsPDF({ unit: "pt", format: "a4" });
 
   const W = doc.internal.pageSize.getWidth();
@@ -549,7 +550,7 @@ async function generatePDF() {
 
   header("Performance Insights", "Key behavioural patterns");
 
-  const pdfInsights = computeInsights(globalData).map(sanitizeForPDF).filter(Boolean);
+  const pdfInsights = computeInsights(globalData).map(i => sanitizeForPDF(i.text)).filter(Boolean);
 
   // Soft card background sized to number of insights
   const insightsPanelHeight = pdfInsights.length * 26 + 30;
@@ -820,5 +821,10 @@ async function generatePDF() {
 
   doc.save(`${getExportFilenameBase()}.pdf`);
   drawTrend();
+
+  } catch (pdfError) {
+    console.error("[LinkedIn Analytics] PDF generation failed:", pdfError);
+    updateProgress(0, "PDF export failed — try again or use CSV/Excel instead.");
+  }
 
 };

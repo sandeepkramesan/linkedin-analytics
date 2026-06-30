@@ -137,28 +137,44 @@ document.getElementById("run").onclick = async () => {
     }
   }
 
-  // Preserve the existing wait time before starting analysis.
-  setTimeout(() => {
-    updateProgress(20, "Injecting engine...");
+  // Wait for tab to reach the activity page (status check) before starting.
+  // Replaces the old fixed ANALYSIS_PAGE_WAIT_MS timeout, which could fire
+  // before the page had actually finished loading on slower connections.
+  const waitForSelfPage = setInterval(async () => {
+    try {
+      const updated = await chrome.tabs.get(tab.id);
+      if (
+        updated.status === "complete" &&
+        updated.url &&
+        updated.url.includes("recent-activity")
+      ) {
+        clearInterval(waitForSelfPage);
+        updateProgress(20, "Injecting engine...");
 
-    const payload = buildStartPayload({
-      mode,
-      postLimit,
-      fromDate,
-      toDate,
-      profileMode,
-      targetName,
-      targetCompany,
-      contentQuery
-    });
+        const payload = buildStartPayload({
+          mode,
+          postLimit,
+          fromDate,
+          toDate,
+          profileMode,
+          targetName,
+          targetCompany,
+          contentQuery
+        });
 
-    const startAnalysis = () => {
-      updateProgress(30, "Starting analysis...");
-      dispatchStartToTab(tab.id, payload, "[Popup]", "[Popup] Retry successful");
-    };
+        const startAnalysis = () => {
+          updateProgress(30, "Starting analysis...");
+          dispatchStartToTab(tab.id, payload, "[Popup]", "[Popup] Retry successful");
+        };
 
-    setTimeout(startAnalysis, ANALYSIS_START_DELAY_MS);
-  }, ANALYSIS_PAGE_WAIT_MS);
+        setTimeout(startAnalysis, ANALYSIS_START_DELAY_MS);
+      }
+    } catch (e) {
+      clearInterval(waitForSelfPage);
+      updateProgress(0, "Could not check tab status. Refresh and try again.");
+    }
+  }, 400);
+  setTimeout(() => clearInterval(waitForSelfPage), 15000);
 };
 
 //////////////////////////////////////////////////////////////
@@ -198,27 +214,42 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
       requestedPostLimit = postLimit;
       contentQueryFilter = contentQuery;
 
-      setTimeout(() => {
-        updateProgress(20, "Injecting engine...");
+      // Wait for tab to reach the profile's activity page before starting.
+      const waitForOtherPage = setInterval(async () => {
+        try {
+          const updatedTab = await chrome.tabs.get(tabId);
+          if (
+            updatedTab.status === "complete" &&
+            updatedTab.url &&
+            updatedTab.url.includes("recent-activity")
+          ) {
+            clearInterval(waitForOtherPage);
+            updateProgress(20, "Injecting engine...");
 
-        const payload = buildStartPayload({
-          mode,
-          postLimit,
-          fromDate,
-          toDate,
-          profileMode: "other",
-          targetName,
-          targetCompany,
-          contentQuery
-        });
+            const payload = buildStartPayload({
+              mode,
+              postLimit,
+              fromDate,
+              toDate,
+              profileMode: "other",
+              targetName,
+              targetCompany,
+              contentQuery
+            });
 
-        const startAnalysis = () => {
-          updateProgress(30, "Starting analysis...");
-          dispatchStartToTab(tabId, payload, "[Popup] FOUND_PROFILE", "[Popup] FOUND_PROFILE retry successful");
-        };
+            const startAnalysis = () => {
+              updateProgress(30, "Starting analysis...");
+              dispatchStartToTab(tabId, payload, "[Popup] FOUND_PROFILE", "[Popup] FOUND_PROFILE retry successful");
+            };
 
-        setTimeout(startAnalysis, ANALYSIS_START_DELAY_MS);
-      }, ANALYSIS_PAGE_WAIT_MS);
+            setTimeout(startAnalysis, ANALYSIS_START_DELAY_MS);
+          }
+        } catch (e) {
+          clearInterval(waitForOtherPage);
+          updateProgress(0, "Could not check tab status. Refresh and try again.");
+        }
+      }, 400);
+      setTimeout(() => clearInterval(waitForOtherPage), 15000);
     });
 
     return;

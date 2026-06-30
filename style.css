@@ -571,10 +571,31 @@ input[type=range]::-moz-range-thumb{
 }
 
 .insight{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
   font-size:13px;
   color:var(--muted);
-  margin:6px 0;
+  margin:5px 0;
+  padding:9px 11px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:9px;
+  line-height:1.45;
 }
+
+/* Colored dot — the only signal of strength vs weakness */
+.insightDot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  flex-shrink:0;
+  margin-top:4px;
+}
+
+.insightDot.strength{ background:#22c55e; }
+.insightDot.weakness{ background:#ef4444; }
+.insightDot.neutral { background:#6b7280; }
 
 .chartTooltip{
   position:absolute;
